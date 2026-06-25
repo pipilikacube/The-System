@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE SYSTEM // William — Live Player Profile</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#05060f; --bg2:#080b1c; --panel:rgba(11,17,40,0.82); --panel-solid:#0a0f24;
+    --blue:#36a3ff; --blue-br:#8fd3ff; --blue-deep:#1e6fd0; --blue-glow:rgba(54,163,255,0.55); --blue-faint:rgba(54,163,255,0.1);
+    --cyan:#2ee6e6; --violet:#9d6bff; --violet-glow:rgba(157,107,255,0.5); --magenta:#e574ff;
+    --gold:#ffcb45; --gold-glow:rgba(255,203,69,0.5); --green:#34e89e; --red:#ff5470;
+    --white:#eaf3ff; --txt:#b9cde8; --txt-dim:#5f76a0; --txt-faint:#2c3a5a;
+    --edge:rgba(120,170,255,0.22); --edge-br:rgba(120,170,255,0.45);
+  }
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--txt);font-family:'Rajdhani',sans-serif;line-height:1.45;min-height:100vh;overflow-x:hidden;position:relative}
+  body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 70% 50% at 50% -8%,rgba(54,163,255,0.14),transparent 60%),radial-gradient(ellipse 60% 50% at 80% 30%,rgba(157,107,255,0.1),transparent 55%),radial-gradient(ellipse 70% 60% at 20% 80%,rgba(46,230,230,0.06),transparent 60%)}
+  body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0.5;background-image:radial-gradient(rgba(120,170,255,0.08) 1px,transparent 1px);background-size:26px 26px}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 16px 70px;position:relative;z-index:1}
+
+  /* flash overlay */
+  #flash{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at center,rgba(10,17,48,0.92),rgba(4,6,15,0.96));opacity:0;pointer-events:none;transition:opacity .25s}
+  #flash.show{opacity:1}
+  #flash .fbig{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(36px,10vw,72px);letter-spacing:0.1em;color:var(--white);text-shadow:0 0 30px var(--blue-glow),0 0 60px var(--blue-glow);transform:scale(0.7);transition:transform .4s cubic-bezier(.2,1.4,.4,1)}
+  #flash.show .fbig{transform:scale(1)}
+  #flash .fsub{font-family:'Orbitron',sans-serif;font-weight:700;font-size:clamp(18px,4vw,30px);color:var(--blue-br);letter-spacing:0.15em;text-shadow:0 0 20px var(--blue-glow)}
+  #flash.rankup .fbig{color:var(--gold);text-shadow:0 0 30px var(--gold-glow),0 0 70px var(--gold-glow)}
+  #flash.rankup .fsub{color:var(--gold);text-shadow:0 0 20px var(--gold-glow)}
+
+  .sw{position:relative;background:var(--panel);border:1px solid var(--edge);border-radius:3px;backdrop-filter:blur(3px);box-shadow:0 0 24px rgba(54,163,255,0.08),inset 0 1px 0 rgba(120,170,255,0.08)}
+  .sw::before,.sw::after{content:'';position:absolute;width:12px;height:12px;border:2px solid var(--blue);z-index:2;filter:drop-shadow(0 0 4px var(--blue-glow))}
+  .sw::before{top:-1px;left:-1px;border-right:none;border-bottom:none}
+  .sw::after{bottom:-1px;right:-1px;border-left:none;border-top:none}
+  .sw-h{font-family:'Orbitron',sans-serif;font-weight:700;font-size:11px;letter-spacing:0.22em;color:var(--blue-br);text-transform:uppercase;text-shadow:0 0 12px var(--blue-glow);padding:10px 16px;border-bottom:1px solid var(--edge);display:flex;align-items:center;gap:8px;background:linear-gradient(90deg,var(--blue-faint),transparent)}
+  .sw-h .ico{color:var(--blue)}
+
+  /* HERO */
+  .hero{padding:0;margin-bottom:14px;overflow:hidden}
+  .hero-body{padding:20px 20px 22px;position:relative}
+  .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .player-tag{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:0.3em;color:var(--txt-dim);text-transform:uppercase}
+  .player-name{font-family:'Orbitron',sans-serif;font-weight:800;font-size:clamp(26px,6vw,40px);letter-spacing:0.06em;color:var(--white);text-shadow:0 0 24px var(--blue-glow);line-height:1;margin:5px 0}
+  .player-job{font-size:14px;color:var(--txt-dim);letter-spacing:0.05em}
+  .player-job b{color:var(--cyan);font-weight:600}
+  .rank-badge{text-align:center;flex-shrink:0;border:1px solid var(--edge-br);border-radius:4px;padding:8px 16px;background:var(--blue-faint);box-shadow:0 0 18px rgba(54,163,255,0.15);position:relative}
+  .rank-badge .rl{font-family:'Orbitron';font-size:8px;letter-spacing:0.25em;color:var(--txt-dim)}
+  .rank-badge .rv{font-family:'Orbitron',sans-serif;font-weight:900;font-size:34px;color:var(--blue-br);text-shadow:0 0 20px var(--blue-glow);line-height:1}
+  .rank-badge .rn{font-family:'Orbitron';font-size:8px;letter-spacing:0.15em;color:var(--gold)}
+  .gear{position:absolute;top:10px;right:12px;width:26px;height:26px;border:1px solid var(--edge);border-radius:4px;background:rgba(54,163,255,0.08);color:var(--blue-br);font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;transition:.2s}
+  .gear:hover{border-color:var(--blue);box-shadow:0 0 10px var(--blue-glow)}
+
+  .lvl-block{margin-top:20px}
+  .lvl-row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:7px;gap:8px;flex-wrap:wrap}
+  .lvl-big{font-family:'Orbitron',sans-serif;font-weight:900;font-size:22px;color:var(--white);letter-spacing:0.05em}
+  .lvl-big span{color:var(--blue-br);text-shadow:0 0 16px var(--blue-glow)}
+  .lvl-next{font-family:'Rajdhani';font-size:12px;color:var(--txt-dim);letter-spacing:0.05em}
+  .xpbar{height:13px;background:#070b1a;border:1px solid var(--edge);border-radius:2px;overflow:hidden;position:relative}
+  .xpfill{height:100%;width:0;border-radius:1px;background:linear-gradient(90deg,var(--blue-deep),var(--blue),var(--cyan));box-shadow:0 0 14px var(--blue-glow);position:relative;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .xpfill::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,0.12) 0 6px,transparent 6px 12px)}
+  .lvl-hint{margin-top:8px;font-size:12.5px;color:var(--txt-dim);text-align:center;letter-spacing:0.03em}
+  .lvl-hint b{color:var(--cyan)}
+
+  /* CONTROLS */
+  .controls{display:flex;gap:9px;margin-top:14px}
+  .cbtn{flex:1;font-family:'Orbitron',sans-serif;font-weight:700;font-size:12px;letter-spacing:0.05em;padding:12px 8px;border:1px solid var(--edge-br);border-radius:4px;background:rgba(54,163,255,0.08);color:var(--blue-br);cursor:pointer;transition:.18s;text-transform:uppercase;-webkit-tap-highlight-color:transparent}
+  .cbtn:hover{border-color:var(--blue);box-shadow:0 0 14px var(--blue-glow);background:rgba(54,163,255,0.16)}
+  .cbtn:active{transform:scale(0.96)}
+  .cbtn.minus{flex:0 0 52px;color:var(--txt-dim)}
+  .cbtn.primary{flex:1.6;background:linear-gradient(90deg,rgba(54,163,255,0.2),rgba(46,230,230,0.15));color:var(--white);border-color:var(--blue)}
+  .cbtn.clear-gate{background:linear-gradient(90deg,rgba(255,203,69,0.18),rgba(255,203,69,0.08));color:var(--gold);border-color:rgba(255,203,69,0.5)}
+  .cbtn.clear-gate:hover{box-shadow:0 0 14px var(--gold-glow)}
+  .cbtn:disabled{opacity:0.35;cursor:not-allowed;box-shadow:none;transform:none}
+
+  .savestat{margin-top:10px;text-align:center;font-family:'Rajdhani';font-size:11.5px;letter-spacing:0.04em;padding:6px;border-radius:4px}
+  .savestat.ok{color:var(--green)}
+  .savestat.warn{color:var(--gold);background:rgba(255,203,69,0.07);border:1px solid rgba(255,203,69,0.2)}
+
+  /* SETTINGS PANEL */
+  #settings{display:none;position:fixed;inset:0;z-index:250;background:rgba(4,6,15,0.85);backdrop-filter:blur(4px);align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+  #settings.show{display:flex}
+  .set-card{max-width:440px;width:100%;background:var(--panel-solid);border:1px solid var(--edge-br);border-radius:5px;box-shadow:0 0 40px rgba(54,163,255,0.2);position:relative}
+  .set-h{font-family:'Orbitron';font-weight:700;font-size:12px;letter-spacing:0.2em;color:var(--blue-br);text-transform:uppercase;padding:14px 18px;border-bottom:1px solid var(--edge);display:flex;justify-content:space-between;align-items:center}
+  .set-h .x{cursor:pointer;color:var(--txt-dim);font-size:18px}
+  .set-body{padding:16px 18px}
+  .set-grp{margin-bottom:18px}
+  .set-lbl{font-family:'Orbitron';font-size:9px;letter-spacing:0.15em;color:var(--txt-dim);text-transform:uppercase;margin-bottom:8px}
+  .rank-pick{display:flex;flex-wrap:wrap;gap:6px}
+  .rp{font-family:'Orbitron';font-weight:700;font-size:12px;padding:7px 0;width:46px;text-align:center;border:1px solid var(--edge);border-radius:4px;background:rgba(54,163,255,0.05);color:var(--txt-dim);cursor:pointer;transition:.15s}
+  .rp:hover{border-color:var(--edge-br);color:var(--txt)}
+  .rp.sel{background:var(--blue-faint);border-color:var(--blue);color:var(--blue-br);box-shadow:0 0 10px rgba(54,163,255,0.25)}
+  .set-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .set-row label{flex:1;font-size:14px;color:var(--txt);font-weight:500}
+  .set-row input[type=number]{width:70px;background:#070b1a;border:1px solid var(--edge);border-radius:4px;color:var(--white);font-family:'Orbitron';font-size:14px;padding:7px 8px;text-align:center}
+  .set-row input[type=range]{flex:1.4;accent-color:var(--blue)}
+  .set-row .valbox{width:38px;text-align:center;font-family:'Orbitron';font-weight:700;color:var(--blue-br);font-size:14px}
+  .reset-btn{width:100%;margin-top:6px;font-family:'Orbitron';font-weight:700;font-size:11px;letter-spacing:0.05em;padding:11px;border:1px solid rgba(255,84,112,0.4);border-radius:4px;background:rgba(255,84,112,0.08);color:var(--red);cursor:pointer;text-transform:uppercase;transition:.18s}
+  .reset-btn:hover{box-shadow:0 0 12px rgba(255,84,112,0.4)}
+  .save-note{font-size:12px;color:var(--txt-dim);text-align:center;margin-top:12px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr}}
+  .stat-list{padding:14px 16px}
+  .vital{margin-bottom:12px}
+  .vital .vl{display:flex;justify-content:space-between;font-family:'Rajdhani';font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--txt-dim);margin-bottom:4px}
+  .vital .vbar{height:7px;background:#070b1a;border:1px solid var(--edge);border-radius:2px;overflow:hidden}
+  .vital .vfill{height:100%}
+  .vfill.hp{background:linear-gradient(90deg,#1e6fd0,var(--blue));box-shadow:0 0 8px var(--blue-glow)}
+  .vfill.mp{background:linear-gradient(90deg,#6d3fd0,var(--violet));box-shadow:0 0 8px var(--violet-glow)}
+  .stat{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(120,170,255,0.07)}
+  .stat:last-child{border-bottom:none}
+  .stat .sn{flex:1;font-size:14px;color:var(--txt);letter-spacing:0.03em;font-weight:500}
+  .stat .sv{font-family:'Orbitron',sans-serif;font-weight:700;font-size:15px;color:var(--white)}
+  .stat .up{color:var(--green);font-size:12px;font-weight:700}
+
+  .dq{padding:0}
+  .dq .sw-h{color:var(--gold);text-shadow:0 0 12px var(--gold-glow);background:linear-gradient(90deg,rgba(255,203,69,0.1),transparent);border-color:rgba(255,203,69,0.2)}
+  .dq .sw-h .ico{color:var(--gold)}
+  .dq::before,.dq::after{border-color:var(--gold);filter:drop-shadow(0 0 4px var(--gold-glow))}
+  .dq-body{padding:14px 16px}
+  .dq-title{font-family:'Rajdhani';font-weight:700;font-size:15px;color:var(--white);letter-spacing:0.04em;margin-bottom:10px}
+  .q{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:14.5px;color:var(--txt);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .q .qb{width:16px;height:16px;border:2px solid var(--edge-br);border-radius:2px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;transition:.15s}
+  .q.done .qb{background:var(--green);border-color:var(--green);color:#04140c;box-shadow:0 0 10px rgba(52,232,158,0.5)}
+  .q.done{color:var(--white)}
+  .dq-warn{margin-top:12px;padding:9px 12px;border:1px solid rgba(255,84,112,0.3);border-radius:3px;background:rgba(255,84,112,0.08);font-size:12.5px;color:#ffa6b5;letter-spacing:0.03em}
+  .dq-warn b{font-family:'Orbitron';font-size:9px;letter-spacing:0.15em;color:var(--red)}
+
+  .why{padding:0;margin-bottom:24px}
+  .why .sw-h{color:var(--magenta);text-shadow:0 0 12px rgba(229,116,255,0.5);background:linear-gradient(90deg,rgba(229,116,255,0.1),transparent);border-color:rgba(229,116,255,0.2)}
+  .why .sw-h .ico{color:var(--magenta)}
+  .why::before,.why::after{border-color:var(--magenta)}
+  .why-body{padding:16px;font-size:15.5px;color:var(--white);line-height:1.6;text-align:center}
+  .why-body b{color:var(--magenta)}
+
+  .gates-label{font-family:'Orbitron',sans-serif;font-weight:700;font-size:12px;letter-spacing:0.22em;color:var(--blue-br);text-transform:uppercase;text-shadow:0 0 12px var(--blue-glow);margin:0 0 16px 2px;display:flex;align-items:center;gap:10px}
+  .gates-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--edge-br),transparent)}
+
+  .gate{position:relative;margin-bottom:11px;opacity:0;transform:translateY(14px);transition:opacity .5s,transform .5s}
+  .gate.in{opacity:1;transform:none}
+  .gate.locked.in{opacity:0.62}
+  .gate.cleared.in{opacity:0.9}
+  .g-card{position:relative;background:var(--panel);border:1px solid var(--edge);border-radius:3px;backdrop-filter:blur(3px);transition:border-color .25s,box-shadow .25s;overflow:hidden}
+  .gate:hover .g-card{border-color:var(--edge-br);box-shadow:0 0 22px rgba(54,163,255,0.12)}
+  .gate.active .g-card{border-color:var(--blue);box-shadow:0 0 28px rgba(54,163,255,0.18)}
+  .gate.cleared .g-card{border-color:rgba(52,232,158,0.3)}
+  .g-head{display:flex;align-items:stretch;cursor:pointer}
+  .g-rank{width:64px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-right:1px solid var(--edge)}
+  .g-rank .rk{font-family:'Orbitron',sans-serif;font-weight:900;font-size:26px;line-height:1;color:var(--txt-faint)}
+  .g-rank .rkl{font-family:'Orbitron';font-size:7px;letter-spacing:0.15em;color:var(--txt-faint)}
+  .gate.active .g-rank .rk{color:var(--blue-br);text-shadow:0 0 18px var(--blue-glow)}
+  .gate.active .g-rank .rkl{color:var(--blue)}
+  .gate.cleared .g-rank .rk{color:var(--green);text-shadow:0 0 14px rgba(52,232,158,0.4)}
+  .g-body{flex:1;padding:13px 14px;min-width:0}
+  .g-r1{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .g-name{font-family:'Rajdhani';font-weight:700;font-size:18px;color:var(--white);letter-spacing:0.03em}
+  .g-st{font-family:'Orbitron';font-size:8px;letter-spacing:0.12em;text-transform:uppercase;padding:3px 7px;border:1px solid;border-radius:2px;white-space:nowrap}
+  .st-on{color:var(--blue-br);border-color:var(--blue);background:var(--blue-faint);box-shadow:0 0 10px rgba(54,163,255,0.2)}
+  .st-lock{color:var(--txt-dim);border-color:var(--edge)}
+  .st-clear{color:var(--green);border-color:var(--green);background:rgba(52,232,158,0.08)}
+  .g-quest{font-size:14px;color:var(--txt-dim);margin-top:3px;letter-spacing:0.02em}
+  .g-meta{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap}
+  .g-meta .gm{font-family:'Rajdhani';font-size:12px;color:var(--txt-dim);font-weight:500}
+  .g-meta .gm b{color:var(--txt)}
+  .pwr{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
+  .pb{width:5px;height:11px;background:var(--txt-faint);border-radius:1px}
+  .pb.on{background:var(--blue);box-shadow:0 0 5px var(--blue-glow)}
+  .pb.hi{background:var(--violet);box-shadow:0 0 5px var(--violet-glow)}
+  .pb.mx{background:var(--magenta);box-shadow:0 0 5px rgba(229,116,255,0.5)}
+  .g-chev{align-self:center;padding:0 14px;color:var(--txt-faint);font-size:11px;transition:transform .25s}
+  .gate.open .g-chev{transform:rotate(180deg)}
+  .g-detail{display:none;padding:0 16px 16px 70px}
+  .gate.open .g-detail{display:block;animation:drop .3s ease}
+  @keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .gd-sec{font-family:'Orbitron';font-size:8px;letter-spacing:0.18em;color:var(--txt-dim);text-transform:uppercase;margin:12px 0 8px;padding-top:12px;border-top:1px solid var(--edge)}
+  .obj{display:flex;align-items:flex-start;gap:9px;padding:4px 0;font-size:14px;color:var(--txt-dim)}
+  .obj .ob{width:14px;height:14px;border:2px solid var(--edge-br);border-radius:2px;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:10px}
+  .obj.done .ob{background:var(--green);border-color:var(--green);color:#04140c;box-shadow:0 0 8px rgba(52,232,158,0.5)}
+  .obj.done{color:var(--white)}
+  .clear{margin-top:12px;padding:10px 13px;background:rgba(54,163,255,0.07);border:1px solid var(--edge);border-left:3px solid var(--blue);border-radius:3px;font-size:13.5px}
+  .clear .cl{font-family:'Orbitron';font-size:8px;letter-spacing:0.15em;text-transform:uppercase;color:var(--blue-br);display:block;margin-bottom:3px}
+  .clear .ct{color:var(--white);font-weight:600}
+  .reward{margin-top:10px;padding:9px 13px;border-radius:3px;background:rgba(255,203,69,0.08);border:1px solid rgba(255,203,69,0.25);font-family:'Rajdhani';font-weight:600;font-size:13.5px;color:var(--gold);display:flex;align-items:center;gap:8px;letter-spacing:0.03em}
+  .reward .ru{font-family:'Orbitron';font-size:10px;font-weight:800;text-shadow:0 0 12px var(--gold-glow)}
+  .syswarn{margin-top:10px;padding:9px 12px;border-radius:3px;background:rgba(255,84,112,0.07);border:1px dashed rgba(255,84,112,0.28);font-size:12.5px;color:#f0a8b4;line-height:1.5}
+  .syswarn b{font-family:'Orbitron';font-size:8px;letter-spacing:0.12em;color:var(--red);display:inline}
+  .gate.final .g-card{border-color:rgba(255,203,69,0.4);background:linear-gradient(160deg,var(--panel),rgba(255,203,69,0.05))}
+  .gate.final .g-name{color:var(--gold);text-shadow:0 0 18px var(--gold-glow)}
+  .gate.final .rk{color:var(--gold);text-shadow:0 0 20px var(--gold-glow)}
+  .gate.final.cleared .rk{color:var(--green)}
+  .gate.final .clear{border-left-color:var(--gold)}
+
+  .penalty{padding:0;margin-top:24px}
+  .penalty .sw-h{color:var(--red);text-shadow:0 0 12px rgba(255,84,112,0.5);background:linear-gradient(90deg,rgba(255,84,112,0.1),transparent);border-color:rgba(255,84,112,0.25)}
+  .penalty .sw-h .ico{color:var(--red)}
+  .penalty::before,.penalty::after{border-color:var(--red)}
+  .penalty-body{padding:14px 16px;font-size:14px;color:var(--txt);line-height:1.6}
+  .penalty-body b{color:var(--red);font-weight:600}
+  .penalty-body .keep{color:var(--green);font-weight:600}
+
+  .resolve{margin-top:24px;padding:0}
+  .resolve-body{padding:26px 22px;text-align:center;position:relative}
+  .resolve .rt{font-family:'Rajdhani';font-weight:600;font-size:clamp(16px,2.6vw,20px);font-style:italic;color:var(--white);line-height:1.6;text-shadow:0 0 18px rgba(54,163,255,0.25)}
+  .resolve .ra{margin-top:12px;font-family:'Orbitron';font-size:10px;letter-spacing:0.18em;color:var(--blue-br)}
+  .footer{text-align:center;margin-top:24px;font-family:'Orbitron',sans-serif;font-size:9px;color:var(--txt-faint);letter-spacing:0.15em;line-height:2}
+  .footer .big{color:var(--blue-br);font-weight:700;text-shadow:0 0 10px var(--blue-glow)}
+  /* PIN SCREEN */
+  #pinScreen{position:fixed;inset:0;z-index:500;background:radial-gradient(ellipse at center,#0a1130,#04060f 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+  #pinScreen .ps-logo{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(28px,7vw,50px);letter-spacing:0.12em;color:var(--white);text-shadow:0 0 30px var(--blue-glow)}
+  #pinScreen .ps-sub{font-family:'Orbitron';font-size:10px;letter-spacing:0.3em;color:var(--txt-dim);text-transform:uppercase}
+  #pinScreen .ps-box{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:10px}
+  #pinScreen .ps-lbl{font-family:'Orbitron';font-size:9px;letter-spacing:0.25em;color:var(--blue-br);text-transform:uppercase}
+  #pinInput{background:#070b1a;border:1px solid var(--edge-br);border-radius:4px;color:var(--white);font-family:'Orbitron';font-size:28px;font-weight:700;padding:12px 20px;text-align:center;width:160px;letter-spacing:0.3em;outline:none;box-shadow:0 0 20px rgba(54,163,255,0.15)}
+  #pinInput:focus{border-color:var(--blue);box-shadow:0 0 24px var(--blue-glow)}
+  #pinBtn{font-family:'Orbitron';font-weight:700;font-size:12px;letter-spacing:0.08em;padding:12px 28px;border:1px solid var(--blue);border-radius:4px;background:var(--blue-faint);color:var(--blue-br);cursor:pointer;transition:.18s;text-transform:uppercase}
+  #pinBtn:hover{box-shadow:0 0 18px var(--blue-glow);background:rgba(54,163,255,0.18)}
+  #pinError{font-family:'Orbitron';font-size:10px;letter-spacing:0.15em;color:var(--red);text-shadow:0 0 10px rgba(255,84,112,0.5);opacity:0;transition:opacity .2s}
+  .savestat.dim{color:var(--txt-dim)}
+</style>
+</head>
+<body>
+
+<div id="pinScreen" style="display:none">
+  <div class="ps-logo">⟦ SYSTEM ⟧</div>
+  <div class="ps-sub">Player: William · Restricted Access</div>
+  <div class="ps-box">
+    <div class="ps-lbl">Enter Access PIN</div>
+    <input id="pinInput" type="password" maxlength="4" inputmode="numeric" placeholder="····" autocomplete="off">
+    <button id="pinBtn" onclick="checkPin()">ACCESS</button>
+    <div id="pinError">⚠ INCORRECT PIN — ACCESS DENIED</div>
+  </div>
+</div>
+
+<div id="wrap" style="display:none">
+
+<div id="flash"><div class="fbig" id="flashBig">LEVEL UP</div><div class="fsub" id="flashSub">Lv 44</div></div>
+
+<!-- SETTINGS -->
+<div id="settings">
+  <div class="set-card">
+    <div class="set-h"><span>⟦ Player Settings ⟧</span><span class="x" onclick="closeSettings()">✕</span></div>
+    <div class="set-body">
+      <div class="set-grp">
+        <div class="set-lbl">Current Rank</div>
+        <div class="rank-pick" id="rankPick"></div>
+      </div>
+      <div class="set-grp">
+        <div class="set-lbl">Backtests Completed (Level)</div>
+        <div class="set-row"><label>Backtest count</label><input type="number" id="setCount" min="0" max="100" value="43"></div>
+      </div>
+      <div class="set-grp">
+        <div class="set-lbl">Stats</div>
+        <div class="set-row"><label>Discipline</label><input type="range" id="s_discipline" min="0" max="100" value="94"><span class="valbox" id="v_discipline">94</span></div>
+        <div class="set-row"><label>Precision</label><input type="range" id="s_precision" min="0" max="100" value="67"><span class="valbox" id="v_precision">67</span></div>
+        <div class="set-row"><label>Risk Control</label><input type="range" id="s_risk" min="0" max="100" value="85"><span class="valbox" id="v_risk">85</span></div>
+        <div class="set-row"><label>Patience</label><input type="range" id="s_patience" min="0" max="100" value="72"><span class="valbox" id="v_patience">72</span></div>
+        <div class="set-row"><label>Conviction</label><input type="range" id="s_conviction" min="0" max="100" value="78"><span class="valbox" id="v_conviction">78</span></div>
+      </div>
+      <button class="reset-btn" onclick="resetAll()">⟲ Reset System to Level 0</button>
+      <div class="save-note" id="saveNote">Changes save automatically on this device.</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="sw hero">
+    <div class="sw-h"><span class="ico">◈</span> Player Profile</div>
+    <div class="hero-body">
+      <div class="gear" onclick="openSettings()" title="Settings">⚙</div>
+      <div class="hero-top">
+        <div>
+          <div class="player-tag">▸ PLAYER</div>
+          <div class="player-name">WILLIAM</div>
+          <div class="player-job">Class <b>Trader</b> · Title: <b id="titleTxt">The One Who Came Back</b></div>
+        </div>
+        <div class="rank-badge">
+          <div class="rl">RANK</div>
+          <div class="rv" id="rankLetter">E</div>
+          <div class="rn" id="rankNext">▲ NEXT: D</div>
+        </div>
+      </div>
+
+      <div class="lvl-block">
+        <div class="lvl-row">
+          <div class="lvl-big">LEVEL <span id="lvlNum">43</span></div>
+          <div class="lvl-next" id="lvlNext">Lv.100 clears the E-Rank Gate</div>
+        </div>
+        <div class="xpbar"><div class="xpfill" id="xpfill"></div></div>
+        <div class="lvl-hint" id="lvlHint">Every backtest = <b>+1 LEVEL</b>. <span id="toGo">57</span> levels to rank up.</div>
+
+        <div class="controls" id="controls"></div>
+        <div class="savestat" id="saveStat"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATUS + DAILY QUEST -->
+  <div class="grid2">
+    <div class="sw stat-list">
+      <div class="sw-h" style="margin:-14px -16px 14px;padding:10px 16px;"><span class="ico">▦</span> Status</div>
+      <div class="vital"><div class="vl"><span>Focus</span><span>HP</span></div><div class="vbar"><div class="vfill hp" style="width:90%"></div></div></div>
+      <div class="vital"><div class="vl"><span>Resolve</span><span>MP</span></div><div class="vbar"><div class="vfill mp" style="width:96%"></div></div></div>
+      <div class="stat"><span class="sn">Discipline</span><span class="sv" id="st_discipline">94</span><span class="up">▲</span></div>
+      <div class="stat"><span class="sn">Precision</span><span class="sv" id="st_precision">67</span></div>
+      <div class="stat"><span class="sn">Risk Control</span><span class="sv" id="st_risk">85</span></div>
+      <div class="stat"><span class="sn">Patience</span><span class="sv" id="st_patience">72</span><span class="up">▲</span></div>
+      <div class="stat"><span class="sn">Conviction</span><span class="sv" id="st_conviction">78</span><span class="up">▲</span></div>
+    </div>
+
+    <div class="sw dq">
+      <div class="sw-h"><span class="ico">⚑</span> Daily Quest</div>
+      <div class="dq-body">
+        <div class="dq-title">"Preparation to Become Funded"</div>
+        <div class="q" onclick="this.classList.toggle('done')"><span class="qb">✓</span><span class="qn">Complete 5 backtests</span></div>
+        <div class="q" onclick="this.classList.toggle('done')"><span class="qb"></span><span class="qn">Log every trade same night</span></div>
+        <div class="q" onclick="this.classList.toggle('done')"><span class="qb"></span><span class="qn">Zero rule violations</span></div>
+        <div class="dq-warn"><b>⚠ WARNING —</b> Skipping the Daily Quest feeds The Loop. Show up every night.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHY -->
+  <div class="sw why">
+    <div class="sw-h"><span class="ico">❖</span> Why You Grind</div>
+    <div class="why-body">Someone's coming who'll depend on you completely.<br>Every level you clear is a wall between them and the <b>desperation</b> that ran you for 5 years.<br><b>That's the whole game.</b></div>
+  </div>
+
+  <div class="gates-label">▸ The Gates · E-Rank → Monarch</div>
+  <div id="gateChain"></div>
+
+  <!-- PENALTY -->
+  <div class="sw penalty">
+    <div class="sw-h"><span class="ico">⛒</span> Penalty Rule</div>
+    <div class="penalty-body">Blow an account and the System sends you <b>back one rank</b> — never to zero. <span class="keep">Every level you earned stays.</span> The knowledge is permanent. You respawn stronger, not from scratch.</div>
+  </div>
+
+  <!-- RESOLVE -->
+  <div class="sw resolve">
+    <div class="resolve-body">
+      <div class="rt">"I trust the process. I have no hurry.<br>I have no time-bound goal.<br>I just have a process to execute."</div>
+      <div class="ra">— PLAYER WILLIAM · RESOLVE</div>
+    </div>
+  </div>
+
+  <div class="footer">NO DATES · ONLY GATES · RESPAWN ONE RANK BACK, NEVER ZERO<br><span class="big">LEVEL UP IS ONE BACKTEST AWAY. ARISE.</span></div>
+</div>
+
+<script>
+  const RANKS = ["E","D","C","B","A","S","NAT","👑"];
+  const RANK_FULL = ["E-Rank","D-Rank","C-Rank","B-Rank","A-Rank","S-Rank","National Level","Monarch"];
+  const TITLES = ["The One Who Came Back","Proven Hunter","Live Operator","First Blood","Funded","Raid Leader","Sovereign-in-Waiting","Shadow Monarch"];
+
+  const GATES = [
+    {rk:"E",name:"The Proving Grounds",quest:"Clear 100 backtests. Prove the system works.",
+     meta:[["LV","__LV__"],["POWER",1],["COST","$0"]],
+     obj:[["43 backtests cleared · sequential · Mar–Sep '25",true],["Reach Level 100 — no skipping ahead to clean weeks",false],["Survive a losing streak without breaking a rule",false],["Keep Discipline above 90",false]],
+     clear:"100 backtests + positive expectancy confirmed", reward:"RANK UP → D · unlocks FTMO Trial",
+     warn:"Your 67% win rate may drop to 55–60% later. That's normal — a real edge survives it. Don't panic, don't change anything."},
+    {rk:"D",name:"Live Sim",quest:"30 trades on FTMO trial. No real money yet.",
+     meta:[["SCOPE","30 + 30 reviews"],["POWER",2],["COST","$0"]],
+     obj:[["30 trades · full rules · 0.5% risk · max 3 open",false],["30 EOD reviews — same night, every night",false],["SL hit? 24h lockout. 2 losses? Session over.",false]],
+     clear:"80% rule adherence — NOT profit", reward:"RANK UP → C",
+     warn:"This level isn't about money. You can lose R and still clear it. The test is clean execution on a live chart."},
+    {rk:"C",name:"First Blood",quest:"Pass a $10K challenge. Real stakes now.",
+     meta:[["TARGET","$10K"],["POWER",3],["COST","~$100"]],
+     obj:[["Buy it calm. If it feels like a rush — wait a week.",false],["Same rules as sim. Money changes nothing.",false],["Never touch the daily loss limit or max drawdown",false]],
+     clear:"Challenge passed · zero violations", reward:"RANK UP → B",
+     warn:"Only ~7–10% of players clear this. Your 0.5% risk is your strongest skill. More than one attempt is normal — not failure."},
+    {rk:"B",name:"First Loot",quest:"Get your first real payout. Then stop.",
+     meta:[["TARGET","$10K funded"],["POWER",3],["LOOT","real $"]],
+     obj:[["Trade exactly like the challenge. Zero changes.",false],["Threshold hit → withdraw immediately. No waiting.",false],["Don't trade to grow it. Remember the $8K.",false],["100% of first payout → the $200K fund",false]],
+     clear:"Payout lands in your bank", reward:"RANK UP → A · first real money secured",
+     warn:"This is where you've died before — reaching for 'a little more.' The withdrawal is the prize. Not the account."},
+    {rk:"A",name:"The Big Raid",quest:"Pass the $200K challenge. Paid by your payout.",
+     meta:[["TARGET","$200K"],["POWER","hi3"],["FUNDED BY","payout"]],
+     obj:[["0.5% = $1,000 per trade · target 1.5R+ = $1,500+",false],["Account grows. Rules don't change. At all.",false],["W1-H12-H1 · 8 pairs · max 3 open · same journal",false]],
+     clear:"Challenge passed · zero violations", reward:"RANK UP → S",
+     warn:"$1,000 risk feels nothing like $50 — same %, louder number. Watch R, not dollars. Train that detachment now, for free."},
+    {rk:"S",name:"Hold The Line",quest:"3 months of payouts in a row. The real boss.",
+     meta:[["TARGET","$200K funded"],["POWER","hi4"],["~","$4–14K/mo"]],
+     obj:[["2–5% monthly is real — not 5% guaranteed",false],["Some months $4K, some $14K. Variance is the job.",false],["Never change strategy in a drawdown month",false],["Keep journaling. It's what got you here.",false]],
+     clear:"3 consecutive months of payouts", reward:"RANK UP → NATIONAL",
+     warn:"Most players lose the account in 90 days. Drawdowns WILL come. Consistency is the rarest power in the game."},
+    {rk:"NAT",name:"Fortify",quest:"Scale to $400–600K. Build the wall.",
+     meta:[["SCALE","$400–600K"],["POWER","hi3"],["BUFFER","$20–50K"]],
+     obj:[["At $600K, 1.7% monthly = $10K — trading from calm",false],["Spread across 2 firms — single-firm risk is real",false],["Clear debt. Save $20–50K buffer. Breathe.",false],["Job income + trading income, side by side",false]],
+     clear:"Buffer saved · debt cleared · breathing room", reward:"RANK UP → MONARCH",
+     warn:"Don't quit the job yet. The salary is what keeps desperation away — the thing that broke you for 5 years."},
+    {rk:"👑",name:"SOVEREIGN",quest:"Go full-time. Come home to your family.",final:true,
+     meta:[["OUTCOME","Monarch"],["POWER","mx4"]],
+     obj:[["6 months of payouts above your salary",false],["Debt fully cleared",false],["6 months of expenses saved",false]],
+     clear:"All three true — at the same time", reward:"SHADOW MONARCH · full-time trader",
+     warn:"When you're ready, quitting will feel boring — not exciting. That calm IS the final proof. If it feels like a rush, it's The Loop in disguise."}
+  ];
+
+  // ---- CLOUD CONFIG ----
+  const API_KEY = '$2a$10$FKA7Jxb4NDyKWncGXQhjTekPJH7iVPBLiSFnbz8mNh7W4n2Ti94xe';
+  const CORRECT_PIN = '7799';
+  const BIN_NAME = 'solo_system_william';
+  let BIN_ID = null; // discovered or created on first save
+
+  // ---- STATE ----
+  const DEF = { count:43, rank:0, stats:{discipline:94,precision:67,risk:85,patience:72,conviction:78} };
+  let state = JSON.parse(JSON.stringify(DEF));
+  let unlocked = false;
+
+  // ---- PIN SCREEN ----
+  function showPinScreen(){
+    document.getElementById('pinScreen').style.display='flex';
+    document.getElementById('wrap').style.display='none';
+    document.getElementById('pinInput').focus();
+  }
+  function checkPin(){
+    const v = document.getElementById('pinInput').value;
+    if(v === CORRECT_PIN){
+      unlocked = true;
+      document.getElementById('pinScreen').style.display='none';
+      document.getElementById('wrap').style.display='block';
+      initApp();
+    } else {
+      document.getElementById('pinError').style.opacity='1';
+      document.getElementById('pinInput').value='';
+      setTimeout(()=>document.getElementById('pinError').style.opacity='0', 1500);
+    }
+  }
+  document.addEventListener('DOMContentLoaded',()=>{
+    document.getElementById('pinInput').addEventListener('keydown',e=>{ if(e.key==='Enter') checkPin(); });
+    showPinScreen();
+  });
+
+  // ---- JSONBIN API ----
+  const HEADERS = { 'Content-Type':'application/json', 'X-Master-Key': API_KEY, 'X-Bin-Name': BIN_NAME };
+
+  async function findOrCreateBin(){
+    // Try to find existing bin by name
+    try {
+      const res = await fetch('https://api.jsonbin.io/v3/b?collection=solo_william', {
+        headers: { 'X-Master-Key': API_KEY }
+      });
+      const bins = await res.json();
+      if(bins && bins.result){
+        const found = bins.result.find(b=>b.snippetMeta?.name===BIN_NAME);
+        if(found){ BIN_ID=found.id; return; }
+      }
+    } catch(e){}
+    // Create new bin
+    try {
+      const res = await fetch('https://api.jsonbin.io/v3/b', {
+        method:'POST',
+        headers: { ...HEADERS, 'X-Bin-Private':'true' },
+        body: JSON.stringify(state)
+      });
+      const d = await res.json();
+      if(d.metadata?.id){ BIN_ID=d.metadata.id; setStat('✓ Cloud save created!','ok'); return; }
+    } catch(e){ setStat('⚠ Could not reach cloud','warn'); }
+  }
+
+  async function cloudLoad(){
+    setStat('Loading from cloud...','dim');
+    if(!BIN_ID){
+      // Search all bins for our named one
+      try {
+        const res = await fetch('https://api.jsonbin.io/v3/b', { headers:{'X-Master-Key':API_KEY} });
+        const d = await res.json();
+        if(d && Array.isArray(d)){
+          const found = d.find(b=>b.snippetMeta?.name===BIN_NAME);
+          if(found) BIN_ID=found.id;
+        }
+      } catch(e){}
+    }
+    if(!BIN_ID){ await findOrCreateBin(); return; }
+    try {
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, { headers:{'X-Master-Key':API_KEY} });
+      const d = await res.json();
+      if(d.record){
+        const p=d.record;
+        state.count = p.count ?? state.count;
+        state.rank  = p.rank  ?? state.rank;
+        if(p.stats) Object.assign(state.stats, p.stats);
+        setStat('✓ Loaded from cloud','ok');
+      }
+    } catch(e){ setStat('⚠ Could not load — using defaults','warn'); }
+  }
+
+  let saveTimer=null;
+  async function save(){
+    clearTimeout(saveTimer);
+    saveTimer=setTimeout(async()=>{
+      setStat('Saving...','dim');
+      if(!BIN_ID){ await findOrCreateBin(); }
+      if(!BIN_ID){ setStat('⚠ No bin — retrying next change','warn'); return; }
+      try {
+        await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+          method:'PUT',
+          headers:{'Content-Type':'application/json','X-Master-Key':API_KEY},
+          body: JSON.stringify(state)
+        });
+        setStat('✓ Saved to cloud','ok');
+      } catch(e){ setStat('⚠ Save failed — check connection','warn'); }
+    }, 600);
+  }
+
+  function setStat(msg, cls){
+    const el=document.getElementById('saveStat');
+    el.textContent=msg;
+    el.className='savestat '+(cls==='ok'?'ok':cls==='warn'?'warn':'dim');
+  }
+
+  async function initApp(){
+    buildGates();
+    await cloudLoad();
+    render();
+    attachObserver();
+  }
+
+  function powerPips(p){
+    let cls='on',n=3;
+    if(typeof p==='number'){n=p;cls='on';}
+    else if(p==='hi3'){n=3;cls='hi';} else if(p==='hi4'){n=4;cls='hi';} else if(p==='mx4'){n=4;cls='mx';}
+    let h='';for(let i=0;i<4;i++)h+=`<span class="pb ${i<n?cls:''}"></span>`;return `<span class="pwr">${h}</span>`;
+  }
+
+  function buildGates(){
+    const chain=document.getElementById('gateChain');
+    chain.innerHTML='';
+    GATES.forEach((g,i)=>{
+      const el=document.createElement('div');
+      el.className='gate'+(g.final?' final':'');
+      el.dataset.tier=i;
+      const meta=g.meta.map(m=>{
+        let v=m[1]; if(v==='__LV__') v=`${Math.min(state.count,100)}/100`;
+        if(m[0]==='POWER') return `<span class="gm">POWER ${powerPips(v)}</span>`;
+        return `<span class="gm">${m[0]} <b>${v}</b></span>`;
+      }).join('');
+      const objs=g.obj.map(o=>`<div class="obj ${o[1]?'done':''}"><span class="ob">${o[1]?'✓':''}</span><span>${o[0]}</span></div>`).join('');
+      const rkDisp = g.rk==='👑'?'<span style="font-size:15px">👑</span>':(g.rk==='NAT'?'<span style="font-size:18px">NAT</span>':g.rk);
+      el.innerHTML=`<div class="g-card"><div class="g-head"><div class="g-rank"><span class="rkl">${g.final?'FINAL':'RANK'}</span><span class="rk">${rkDisp}</span></div>
+        <div class="g-body"><div class="g-r1"><span class="g-name">${g.name}</span><span class="g-st st-lock">⊘ LOCKED</span></div>
+        <div class="g-quest">${g.quest}</div><div class="g-meta">${meta}</div></div><span class="g-chev">▼</span></div>
+        <div class="g-detail"><div class="gd-sec">▸ ${g.final?'Final Evolution — all 3 must be true':'Objectives'}</div>${objs}
+        <div class="clear"><span class="cl">▸ ${g.final?'Final Gate':'Clear Condition'}</span><span class="ct">${g.clear}</span></div>
+        <div class="reward">⬡ <span class="ru">${g.reward.split(' · ')[0]}</span>${g.reward.includes(' · ')?' · '+g.reward.split(' · ').slice(1).join(' · '):''}</div>
+        <div class="syswarn"><b>⚠ SYSTEM:</b> ${g.warn}</div></div></div>`;
+      el.querySelector('.g-head').addEventListener('click',()=>el.classList.toggle('open'));
+      chain.appendChild(el);
+    });
+  }
+
+  function render(){
+    const c=Math.min(state.count,100), r=state.rank;
+    // hero
+    document.getElementById('rankLetter').innerHTML = RANKS[r]==='👑'?'👑':(RANKS[r]==='NAT'?'<span style="font-size:20px">NAT</span>':RANKS[r]);
+    document.getElementById('rankNext').textContent = r<7 ? '▲ NEXT: '+RANKS[r+1] : '★ MAX';
+    document.getElementById('titleTxt').textContent = TITLES[r];
+    document.getElementById('lvlNum').textContent = c;
+    // xp + context depends on rank
+    const isE = (r===0);
+    const toGo = Math.max(0,100-c);
+    document.getElementById('toGo').textContent = toGo;
+    if(isE){
+      document.getElementById('lvlNext').textContent = 'Lv.100 clears the E-Rank Gate';
+      document.getElementById('lvlHint').innerHTML = c>=100 ? '<b style="color:var(--gold)">E-RANK GATE READY — clear it below!</b>' : `Every backtest = <b>+1 LEVEL</b>. ${toGo} levels to rank up.`;
+      document.getElementById('xpfill').style.width = c+'%';
+    } else {
+      document.getElementById('lvlNext').textContent = RANK_FULL[r]+' Gate — in progress';
+      document.getElementById('lvlHint').innerHTML = `You're at <b>${RANK_FULL[r]}</b>. Clear the gate below when you pass it.`;
+      document.getElementById('xpfill').style.width = '100%';
+    }
+    // controls
+    const ctr=document.getElementById('controls'); ctr.innerHTML='';
+    if(isE){
+      if(c>=100){
+        ctr.innerHTML = `<button class="cbtn clear-gate" onclick="clearGate()">⚔ CLEAR E-RANK GATE → RANK UP</button>`;
+      } else {
+        ctr.innerHTML = `<button class="cbtn minus" onclick="addBT(-1)">−1</button>
+          <button class="cbtn" onclick="addBT(1)">+1 Backtest</button>
+          <button class="cbtn primary" onclick="addBT(5)">+5 Tonight ⚡</button>`;
+      }
+    } else if(r<7){
+      ctr.innerHTML = `<button class="cbtn clear-gate" onclick="clearGate()">⚔ MARK ${RANK_FULL[r].toUpperCase()} CLEARED → RANK UP</button>`;
+    } else {
+      ctr.innerHTML = `<button class="cbtn primary" disabled>👑 CAMPAIGN COMPLETE — SHADOW MONARCH</button>`;
+    }
+    // save status — managed by cloud functions, don't override here
+    // stats
+    const s=state.stats;
+    document.getElementById('st_discipline').textContent=s.discipline;
+    document.getElementById('st_precision').textContent=s.precision;
+    document.getElementById('st_risk').textContent=s.risk;
+    document.getElementById('st_patience').textContent=s.patience;
+    document.getElementById('st_conviction').textContent=s.conviction;
+    // gates state
+    document.querySelectorAll('.gate').forEach(g=>{
+      const t=+g.dataset.tier;
+      g.classList.remove('active','cleared','locked');
+      const chip=g.querySelector('.g-st');
+      if(t<r){ g.classList.add('cleared'); chip.className='g-st st-clear'; chip.textContent='✓ CLEARED'; }
+      else if(t===r){ g.classList.add('active'); chip.className='g-st st-on'; chip.textContent='◆ ACTIVE'; g.classList.add('open'); }
+      else { g.classList.add('locked'); chip.className='g-st st-lock'; chip.textContent='⊘ LOCKED'; }
+      // live LV meta on E gate
+      if(t===0){ const lvb=g.querySelector('.g-meta .gm b'); if(lvb) lvb.textContent=`${c}/100`; const o0=g.querySelector('.obj'); }
+    });
+  }
+
+  function flash(big,sub,rank){
+    const f=document.getElementById('flash');
+    document.getElementById('flashBig').textContent=big;
+    document.getElementById('flashSub').textContent=sub;
+    f.classList.toggle('rankup',!!rank);
+    f.classList.add('show');
+    setTimeout(()=>f.classList.remove('show'), rank?1800:1000);
+  }
+
+  function addBT(n){
+    const old=state.count;
+    state.count=Math.max(0,Math.min(100,state.count+n));
+    save(); render();
+    if(state.count>old) flash('LEVEL UP','Lv '+state.count,false);
+  }
+  function clearGate(){
+    if(state.rank>=7) return;
+    state.rank++; save(); render();
+    flash('RANK UP!','RANK '+RANKS[state.rank], true);
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  // settings
+  function openSettings(){ syncSettings(); document.getElementById('settings').classList.add('show'); }
+  function closeSettings(){ document.getElementById('settings').classList.remove('show'); }
+  function syncSettings(){
+    // rank picker
+    const rp=document.getElementById('rankPick'); rp.innerHTML='';
+    RANKS.forEach((rk,i)=>{
+      const b=document.createElement('div'); b.className='rp'+(i===state.rank?' sel':'');
+      b.textContent=rk==='👑'?'👑':rk; b.onclick=()=>{ state.rank=i; save(); render(); syncSettings(); };
+      rp.appendChild(b);
+    });
+    document.getElementById('setCount').value=state.count;
+    const map={discipline:'discipline',precision:'precision',risk:'risk',patience:'patience',conviction:'conviction'};
+    for(const k in map){ document.getElementById('s_'+k).value=state.stats[k]; document.getElementById('v_'+k).textContent=state.stats[k]; }
+    document.getElementById('saveNote').textContent = 'Changes save to the cloud automatically.';
+  }
+  document.getElementById('setCount').addEventListener('input',e=>{ state.count=Math.max(0,Math.min(100,+e.target.value||0)); save(); render(); });
+  ['discipline','precision','risk','patience','conviction'].forEach(k=>{
+    document.getElementById('s_'+k).addEventListener('input',e=>{ state.stats[k]=+e.target.value; document.getElementById('v_'+k).textContent=e.target.value; save(); render(); });
+  });
+  function resetAll(){
+    if(!confirm('Reset the System back to Level 0, Rank E? This clears all saved progress.')) return;
+    state=JSON.parse(JSON.stringify(DEF)); state.count=0;
+    save(); render(); syncSettings(); closeSettings();
+  }
+  document.getElementById('settings').addEventListener('click',e=>{ if(e.target.id==='settings') closeSettings(); });
+
+  // reveal observer
+  function attachObserver(){
+    const obs=new IntersectionObserver((es)=>{es.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('in'),i*45);obs.unobserve(e.target);}})},{threshold:0.08});
+    document.querySelectorAll('.gate').forEach(g=>obs.observe(g));
+  }
+
+  // INIT — triggered after PIN unlock via initApp()
+</script>
+</div><!-- /wrap -->
+
+</body>
+</html>

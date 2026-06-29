@@ -399,14 +399,12 @@
 
   // ---- CLOUD CONFIG ----
   const API_KEY = '$2a$10$FKA7Jxb4NDyKWncGXQhjTekPJH7iVPBLiSFnbz8mNh7W4n2Ti94xe';
+  const BIN_ID  = '6a4293e1da38895dfe10e769'; // hardcoded — solo_system_william
   const CORRECT_PIN = '7799';
-  const BIN_NAME = 'solo_system_william';
-  let BIN_ID = null; // discovered or created on first save
 
   // ---- STATE ----
   const DEF = { count:43, rank:0, stats:{discipline:94,precision:67,risk:85,patience:72,conviction:78} };
   let state = JSON.parse(JSON.stringify(DEF));
-  let unlocked = false;
 
   // ---- PIN SCREEN ----
   function showPinScreen(){
@@ -417,7 +415,6 @@
   function checkPin(){
     const v = document.getElementById('pinInput').value;
     if(v === CORRECT_PIN){
-      unlocked = true;
       document.getElementById('pinScreen').style.display='none';
       document.getElementById('wrap').style.display='block';
       initApp();
@@ -433,81 +430,45 @@
   });
 
   // ---- JSONBIN API ----
-  const HEADERS = { 'Content-Type':'application/json', 'X-Master-Key': API_KEY, 'X-Bin-Name': BIN_NAME };
-
-  async function findOrCreateBin(){
-    // Try to find existing bin by name
-    try {
-      const res = await fetch('https://api.jsonbin.io/v3/b?collection=solo_william', {
-        headers: { 'X-Master-Key': API_KEY }
-      });
-      const bins = await res.json();
-      if(bins && bins.result){
-        const found = bins.result.find(b=>b.snippetMeta?.name===BIN_NAME);
-        if(found){ BIN_ID=found.id; return; }
-      }
-    } catch(e){}
-    // Create new bin
-    try {
-      const res = await fetch('https://api.jsonbin.io/v3/b', {
-        method:'POST',
-        headers: { ...HEADERS, 'X-Bin-Private':'true' },
-        body: JSON.stringify(state)
-      });
-      const d = await res.json();
-      if(d.metadata?.id){ BIN_ID=d.metadata.id; setStat('✓ Cloud save created!','ok'); return; }
-    } catch(e){ setStat('⚠ Could not reach cloud','warn'); }
-  }
-
   async function cloudLoad(){
-    setStat('Loading from cloud...','dim');
-    if(!BIN_ID){
-      // Search all bins for our named one
-      try {
-        const res = await fetch('https://api.jsonbin.io/v3/b', { headers:{'X-Master-Key':API_KEY} });
-        const d = await res.json();
-        if(d && Array.isArray(d)){
-          const found = d.find(b=>b.snippetMeta?.name===BIN_NAME);
-          if(found) BIN_ID=found.id;
-        }
-      } catch(e){}
-    }
-    if(!BIN_ID){ await findOrCreateBin(); return; }
+    setStat('Loading...','dim');
     try {
-      const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, { headers:{'X-Master-Key':API_KEY} });
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+        headers:{ 'X-Master-Key': API_KEY }
+      });
       const d = await res.json();
       if(d.record){
-        const p=d.record;
+        const p = d.record;
         state.count = p.count ?? state.count;
         state.rank  = p.rank  ?? state.rank;
         if(p.stats) Object.assign(state.stats, p.stats);
         setStat('✓ Loaded from cloud','ok');
       }
-    } catch(e){ setStat('⚠ Could not load — using defaults','warn'); }
+    } catch(e){ setStat('⚠ Load failed — using defaults','warn'); }
   }
 
-  let saveTimer=null;
+  let saveTimer = null;
   async function save(){
     clearTimeout(saveTimer);
-    saveTimer=setTimeout(async()=>{
+    saveTimer = setTimeout(async()=>{
       setStat('Saving...','dim');
-      if(!BIN_ID){ await findOrCreateBin(); }
-      if(!BIN_ID){ setStat('⚠ No bin — retrying next change','warn'); return; }
       try {
-        await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
-          method:'PUT',
-          headers:{'Content-Type':'application/json','X-Master-Key':API_KEY},
+        const res = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}`, {
+          method: 'PUT',
+          headers:{ 'Content-Type':'application/json', 'X-Master-Key': API_KEY },
           body: JSON.stringify(state)
         });
-        setStat('✓ Saved to cloud','ok');
+        const d = await res.json();
+        if(d.record) setStat('✓ Saved to cloud','ok');
+        else setStat('⚠ Save error — try again','warn');
       } catch(e){ setStat('⚠ Save failed — check connection','warn'); }
     }, 600);
   }
 
   function setStat(msg, cls){
-    const el=document.getElementById('saveStat');
-    el.textContent=msg;
-    el.className='savestat '+(cls==='ok'?'ok':cls==='warn'?'warn':'dim');
+    const el = document.getElementById('saveStat');
+    el.textContent = msg;
+    el.className = 'savestat ' + (cls==='ok'?'ok':cls==='warn'?'warn':'dim');
   }
 
   async function initApp(){
